@@ -1,0 +1,6 @@
+faster-whisper
+numpy
+piper-tts
+torch
+scipy
+num2words

@@ -1,0 +1,10 @@
+# Секреты и локальное состояние — не коммитить
+bridge/token.txt
+bridge/audio/
+bridge/models/
+bridge/venv/
+bridge/__pycache__/
+*.wav
+*.onnx
+*.pt
+.env

@@ -1,0 +1,21 @@
+[Unit]
+Description=Hermes bridge for YaJarvis (STT/LLM/TTS)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/YaJarvis-Hermes/bridge
+ExecStart=%h/YaJarvis-Hermes/bridge/venv/bin/python hermes_bridge.py
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+# токен моста (или положите его в bridge/token.txt)
+Environment=BRIDGE_TOKEN=change-me-to-a-long-random-token
+# Home Assistant (необязательно): URL, имя env-переменной с токеном и список устройств для подсказки агенту
+#Environment=BRIDGE_HA_URL=http://homeassistant.local:8123
+#Environment=BRIDGE_HA_TOKEN_ENV=HA_TOKEN
+#Environment=BRIDGE_HA_LIGHTS=light.kitchen — Кухня; light.bathroom — Ванная
+# инструменты Hermes для голосовых ответов (terminal нужен для curl к Home Assistant и RSS)
+Environment=BRIDGE_TOOLSETS=terminal,skills,memory,file
+
+[Install]
+WantedBy=default.target

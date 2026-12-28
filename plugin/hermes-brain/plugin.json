@@ -1,0 +1,55 @@
+{
+  "id": "hermes-brain",
+  "name": "Hermes (свой мозг)",
+  "version": "1.5.0",
+  "description": "Распознавание речи, мозг и озвучка через Hermes на домашнем ПК: Whisper (STT), агент Hermes (LLM), Piper/Silero (TTS)",
+  "kind": "lua",
+  "main": "main.lua",
+  "api": 1,
+  "category": "assistant",
+  "provides": [
+    "llm",
+    "stt",
+    "tts"
+  ],
+  "min_core": "0.10.5",
+  "permissions": [
+    "network",
+    "timers",
+    "say",
+    "dialog"
+  ],
+  "network_allow": [
+    "192.168.1.25"
+  ],
+  "settings": [
+    {
+      "key": "url",
+      "label": "Адрес Hermes-моста",
+      "type": "text",
+      "default": "http://192.168.1.25:8787",
+      "hint": "Компьютер с Hermes в той же сети, например http://192.168.1.25:8787"
+    },
+    {
+      "key": "token",
+      "label": "Токен моста",
+      "type": "password",
+      "required": true,
+      "hint": "Файл bridge/token.txt на компьютере с Hermes"
+    },
+    {
+      "key": "voice",
+      "label": "Голос озвучки",
+      "type": "select",
+      "options": [
+        "irina",
+        "natasha",
+        "baya",
+        "kseniya",
+        "xenia",
+        "dmitri"
+      ],
+      "default": "irina"
+    }
+  ]
+}
