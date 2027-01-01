@@ -88,7 +88,7 @@ curl -s http://127.0.0.1:8787/health
 ```
 
 Bridge environment variables: `BRIDGE_PORT` (8787), `BRIDGE_TOKEN` (or `token.txt`), `HERMES_BIN` (defaults to
-`hermes` from `PATH`), `BRIDGE_TOOLSETS`, `BRIDGE_CHAT_TIMEOUT`, `BRIDGE_BG_TIMEOUT`, `BRIDGE_WAIT_MS`,
+`hermes` from `PATH`), `BRIDGE_MODEL` (model override for `--model`; empty = Hermes config default), `BRIDGE_TOOLSETS`, `BRIDGE_CHAT_TIMEOUT`, `BRIDGE_BG_TIMEOUT`, `BRIDGE_WAIT_MS`,
 `BRIDGE_WHISPER_MODEL`, `BRIDGE_WHISPER_HEAVY`, `BRIDGE_HA_URL`, `BRIDGE_HA_TOKEN_ENV`, `BRIDGE_HA_LIGHTS`.
 
 Home Assistant (optional): set `BRIDGE_HA_URL=http://<ha-host>:8123`, the name of the env variable holding the token
@@ -116,6 +116,19 @@ Plugin settings:
 
 Assistant profile (e.g. "Джарвис"): **Custom pipeline** mode (`engine: classic`), STT = `hermes-brain`,
 LLM = `hermes-brain`, TTS = `hermes-brain` (or `station-voice` for the native Alice voice).
+
+## Choosing the model (the brain)
+
+Hermes takes its model from `~/.hermes/config.yaml` (`model.default`); the bridge can override it with
+`BRIDGE_MODEL` (the `-m` flag of `hermes -z`) without touching other sessions. Measured on voice-style requests
+(Station Mini 1, late 2026):
+
+| Model | "What time is it?" | "Weather in Moscow" | Notes |
+|---|---|---|---|
+| `deepseek/deepseek-v4.1-flash-1214` (routerai) | ~4.5 s | ~5.1 s | default model |
+| `sber/gigachat-4-37b` (routerai) | ~3.5 s | ~3.7 s | faster, tool calls work well; without prompt hints it tries Home Assistant for weather |
+
+The bridge prompt contains hints: time via `date` (exact hours and minutes), weather via open-meteo, news via RSS.
 
 ## Speaker settings we had to tune (Station Mini 1)
 

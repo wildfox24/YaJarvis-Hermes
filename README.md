@@ -85,7 +85,7 @@ curl -s http://127.0.0.1:8787/health
 ```
 
 Переменные окружения моста: `BRIDGE_PORT` (8787), `BRIDGE_TOKEN` (или `token.txt`), `HERMES_BIN` (по умолчанию
-`hermes` из `PATH`), `BRIDGE_TOOLSETS`, `BRIDGE_CHAT_TIMEOUT`, `BRIDGE_BG_TIMEOUT`, `BRIDGE_WAIT_MS`,
+`hermes` из `PATH`), `BRIDGE_MODEL` (модель для `--model`, по умолчанию — из конфига Hermes), `BRIDGE_TOOLSETS`, `BRIDGE_CHAT_TIMEOUT`, `BRIDGE_BG_TIMEOUT`, `BRIDGE_WAIT_MS`,
 `BRIDGE_WHISPER_MODEL`, `BRIDGE_WHISPER_HEAVY`, `BRIDGE_HA_URL`, `BRIDGE_HA_TOKEN_ENV`, `BRIDGE_HA_LIGHTS`.
 
 Home Assistant (необязательно): задайте `BRIDGE_HA_URL=http://<ха>:8123`, имя env-переменной с токеном в
@@ -113,6 +113,19 @@ cd plugin/hermes-brain && zip ../jarvis-plugin.zip plugin.json main.lua
 
 Профиль (например «Джарвис»): режим **«Свой пайплайн»** (`engine: classic`), STT = `hermes-brain`,
 LLM = `hermes-brain`, TTS = `hermes-brain` (или `station-voice` для голоса Алисы).
+
+## Выбор модели (мозг)
+
+Hermes сам выбирает модель из `~/.hermes/config.yaml` (`model.default`); мост может переопределить её через
+`BRIDGE_MODEL` (флаг `-m` у `hermes -z`), не меняя модель остальных сессий. Проверено на голосовых запросах
+(Станция Мини 1, ноябрь 2026 — декабрь 2026):
+
+| Модель | «Который час» | «Погода в Москве» | Примечание |
+|---|---|---|---|
+| `deepseek/deepseek-v4.1-flash-1214` (routerai) | ~4,5 с | ~5,1 с | модель по умолчанию |
+| `sber/gigachat-4-37b` (routerai) | ~3,5 с | ~3,7 с | быстрее, хорошо зовёт инструменты; без подсказок в промпте зачем-то лезет за погодой в Home Assistant |
+
+В промпт моста добавлены подсказки: время — через `date` (часы и минуты точно), погода — open-meteo, новости — RSS.
 
 ## Настройки колонки, которые пришлось подобрать (Мини 1)
 

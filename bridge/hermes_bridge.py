@@ -31,6 +31,8 @@ HERMES = os.environ.get("HERMES_BIN", "hermes")
 # Инструменты, доступные голосовому агенту (терминал нужен для HA и утилит).
 TOOLSETS = os.environ.get("BRIDGE_TOOLSETS", "terminal,skills,memory,file")
 CHAT_TIMEOUT = float(os.environ.get("BRIDGE_CHAT_TIMEOUT", "16.5"))
+# Модель для голосового мозга (--model у hermes); пусто — модель по умолчанию из config.yaml.
+HERMES_MODEL = os.environ.get("BRIDGE_MODEL", "")
 BG_TIMEOUT = float(os.environ.get("BRIDGE_BG_TIMEOUT", "45"))
 WAIT_MS = int(os.environ.get("BRIDGE_WAIT_MS", "10000"))
 WHISPER_MODEL = os.environ.get("BRIDGE_WHISPER_MODEL", "small")
@@ -375,7 +377,11 @@ SYSTEM_PROMPT = (
         "для остальных устройств сначала GET /api/states. Делай минимум запросов и сразу отвечай одной короткой фразой-подтверждением. "
         if HA_URL else ""
     )
-    + "Новости: быстро curl -s --max-time 6 https://ria.ru/export/rss2/archive/index.xml или https://lenta.ru/rss, не дольше 2-3 запросов."
+    + "Новости: быстро curl -s --max-time 6 https://ria.ru/export/rss2/archive/index.xml или https://lenta.ru/rss, не дольше 2-3 запросов. "
+    + "Время и дату бери командой date (часовой пояс из BRIDGE_HA_URL/города), время называй точно — часы и минуты. "
+    + "Погоду — curl -s 'https://api.open-meteo.com/v1/forecast?latitude=<широта>&longitude=<долгота>"
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=Europe/Moscow', "
+      "в Home Assistant погоду не ищи."
 )
 
 
@@ -408,8 +414,11 @@ def hermes_chat(messages: list, timeout: float | None = None) -> str:
     env = dict(os.environ)
     env.setdefault("HERMES_QUIET", "1")
     try:
+        cmd = [HERMES, "-z", prompt, "-t", TOOLSETS, "--reasoning", "none"]
+        if HERMES_MODEL:
+            cmd += ["-m", HERMES_MODEL]
         proc = subprocess.run(
-            [HERMES, "-z", prompt, "-t", TOOLSETS, "--reasoning", "none"],
+            cmd,
             capture_output=True, text=True, timeout=timeout or CHAT_TIMEOUT, env=env,
         )
     except subprocess.TimeoutExpired:
